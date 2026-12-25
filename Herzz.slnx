@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Herzz.API/Herzz.API.csproj" />
+    <Project Path="src/Herzz.Model/Herzz.Model.csproj" />
+    <Project Path="src/Herzz.Services/Herzz.Services.csproj" />
+    <Project Path="src/Herzz.Worker/Herzz.Worker.csproj" />
+  </Folder>
+</Solution>
