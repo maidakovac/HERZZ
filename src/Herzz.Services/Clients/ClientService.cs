@@ -1,5 +1,6 @@
 using Herzz.Model.Clients;
 using Herzz.Model.Constants;
+using Herzz.Model.Enums;
 using Herzz.Model.Paging;
 using Herzz.Services.Database;
 using Herzz.Services.Paging;
@@ -29,7 +30,13 @@ public sealed class ClientService(HerzzDbContext db)
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
                 ImageId = user.ImageId,
-                IsBlocked = db.BlacklistEntries.Any(x => x.UserId == user.Id && x.RemovedAtUtc == null)
+                IsBlocked = db.BlacklistEntries.Any(x => x.UserId == user.Id && x.RemovedAtUtc == null),
+                CancelledCount = db.Appointments.Count(
+                    x => x.ClientId == user.Id
+                        && x.StatusId == AppointmentStatusCode.Cancelled
+                        && !x.CancellationReason!.IsNoShow),
+                NoShowCount = db.Appointments.Count(
+                    x => x.ClientId == user.Id && x.CancellationReason!.IsNoShow)
             })
             .ToPagedResultAsync(search, cancellationToken);
     }

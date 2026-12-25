@@ -32,7 +32,8 @@ public static class AppointmentMapping
                 .FirstOrDefault(),
             CancellationReasonName = appointment.CancellationReason == null ? null : appointment.CancellationReason.Name,
             CancellationNote = appointment.CancellationNote,
-            CreatedAtUtc = appointment.CreatedAtUtc
+            CreatedAtUtc = appointment.CreatedAtUtc,
+            HasReview = appointment.Review != null
         };
 
     public static readonly Expression<Func<AppointmentStatusHistoryEntry, StatusHistoryItem>> ToHistoryItem =

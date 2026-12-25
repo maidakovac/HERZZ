@@ -16,6 +16,9 @@ internal sealed class AppointmentSeeder(
 {
     private const int PastDays = 60;
     private const int FutureDays = 14;
+
+    // Svaki peti termin ima recenziju, pa svaki klijent ima i ocijenjenih i neocijenjenih termina.
+    private const int ReviewStep = 5;
     private const string Currency = "BAM";
 
     private static readonly (int Rating, string Comment)[] Reviews =
@@ -195,9 +198,9 @@ internal sealed class AppointmentSeeder(
             AddPoints(appointment, points, LoyaltyTransactionType.Earned, appointment.EndsAtUtc);
         }
 
-        if (number % 3 == 0)
+        if (number % ReviewStep == 0)
         {
-            var (rating, comment) = Reviews[number / 3 % Reviews.Length];
+            var (rating, comment) = Reviews[number / ReviewStep % Reviews.Length];
             appointment.Review = new Review
             {
                 Rating = rating,

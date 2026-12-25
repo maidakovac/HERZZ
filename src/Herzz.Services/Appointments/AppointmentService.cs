@@ -5,6 +5,7 @@ using Herzz.Model.Exceptions;
 using Herzz.Model.Paging;
 using Herzz.Services.Auth;
 using Herzz.Services.Database;
+using Herzz.Services.Loyalty;
 using Herzz.Services.Paging;
 using Herzz.Services.Payments;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,8 @@ public sealed class AppointmentService(
     AvailabilityService availabilityService,
     ScheduleLock scheduleLock,
     AppointmentNotifier notifier,
-    PaymentProcessor paymentProcessor)
+    PaymentProcessor paymentProcessor,
+    LoyaltyService loyaltyService)
 {
     public async Task<PagedResult<AppointmentResponse>> SearchAsync(
         AppointmentSearch search, CancellationToken cancellationToken)
@@ -137,8 +139,9 @@ public sealed class AppointmentService(
 
         AppointmentStateMachine.Move(
             appointment, AppointmentStatusCode.Completed, currentUser.Id, now, "Usluga je izvršena.");
+        var points = await loyaltyService.AwardAsync(appointment, now, cancellationToken);
         notifier.NotifyClient(appointment, "Hvala na posjeti",
-            $"{Describe(appointment)} je završen. Ocijenite uslugu u aplikaciji.");
+            $"{Describe(appointment)} je završen. Osvojeni bodovi: {points}. Ocijenite uslugu u aplikaciji.");
         await db.SaveChangesAsync(cancellationToken);
 
         return await GetAsync(id, cancellationToken);
@@ -178,7 +181,13 @@ public sealed class AppointmentService(
         AppointmentStateMachine.Move(
             appointment, AppointmentStatusCode.Cancelled, currentUser.Id, now, reason.Name);
 
-        var refund = reason.IsNoShow ? null : await CreateRefundAsync(appointment, now, cancellationToken);
+        Refund? refund = null;
+        if (!reason.IsNoShow)
+        {
+            refund = await CreateRefundAsync(appointment, now, cancellationToken);
+            await loyaltyService.ReturnAsync(appointment, now, cancellationToken);
+        }
+
         var text = $"{Describe(appointment)} je otkazan. Razlog: {reason.Name}.";
         if (refund is not null)
         {
@@ -249,6 +258,11 @@ public sealed class AppointmentService(
             Price = service.Price,
             CreatedAtUtc = now
         };
+        if (request.UseLoyaltyDiscount)
+        {
+            await loyaltyService.RedeemAsync(appointment, now, cancellationToken);
+        }
+
         AppointmentStateMachine.Start(appointment, currentUser.Id, now);
         db.Appointments.Add(appointment);
 

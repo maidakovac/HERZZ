@@ -8,4 +8,6 @@ public sealed record ClientResponse
     public required string PhoneNumber { get; init; }
     public required int? ImageId { get; init; }
     public required bool IsBlocked { get; init; }
+    public required int CancelledCount { get; init; }
+    public required int NoShowCount { get; init; }
 }

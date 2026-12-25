@@ -30,4 +30,7 @@ public sealed record AppointmentResponse
 
     /// <summary>Termin je potvrđen, nije plaćen i nije počeo.</summary>
     public bool CanPay { get; init; }
+
+    public required bool HasReview { get; init; }
+    public bool CanReview => StatusId == AppointmentStatusCode.Completed && !HasReview;
 }

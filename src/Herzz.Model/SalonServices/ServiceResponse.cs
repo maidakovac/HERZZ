@@ -13,5 +13,7 @@ public sealed record ServiceResponse : ICrudResponse
     public required int CategoryId { get; init; }
     public required string CategoryName { get; init; }
     public required int? ImageId { get; init; }
+    public required double? AverageRating { get; init; }
+    public required int ReviewCount { get; init; }
     public required bool IsInUse { get; init; }
 }

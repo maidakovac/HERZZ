@@ -12,4 +12,6 @@ public class BookAppointmentRequest
 
     [Required(ErrorMessage = "Odaberite termin.")]
     public DateTimeOffset? StartsAt { get; init; }
+
+    public bool UseLoyaltyDiscount { get; init; }
 }

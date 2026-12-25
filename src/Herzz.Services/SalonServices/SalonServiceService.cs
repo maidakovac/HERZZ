@@ -29,6 +29,10 @@ public sealed class SalonServiceService(HerzzDbContext db, CurrentUser currentUs
         CategoryId = service.CategoryId,
         CategoryName = service.Category.Name,
         ImageId = service.ImageId,
+        AverageRating = Db.Reviews
+            .Where(x => x.Appointment.ServiceId == service.Id)
+            .Average(x => (double?)x.Rating),
+        ReviewCount = Db.Reviews.Count(x => x.Appointment.ServiceId == service.Id),
         IsInUse = Db.Appointments.Any(x => x.ServiceId == service.Id)
     };
 
